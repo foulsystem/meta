@@ -8,7 +8,7 @@ on:
     # Weekly drift detection: plan fails (exit 2) on out-of-band changes.
     - cron: "0 6 * * 1"
 
-# Substitutes for state locking (PLAN.md D5): one plan/apply at a time.
+# Substitutes for state locking: one plan/apply at a time.
 concurrency:
   group: tofu-state
   cancel-in-progress: false

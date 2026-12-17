@@ -33,6 +33,9 @@ terraform.rc
 # Local env (AWS_PROFILE, GITHUB_TOKEN)
 .envrc
 
+# Agent-local build plan, not part of the repo
+PLAN.md
+
 # Backend values (identifying; see backend.example.hcl)
 backend.hcl
 

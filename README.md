@@ -6,11 +6,9 @@ GitHub organization: repos, teams, members, org settings. OpenTofu +
 provider; state in an OVHcloud S3 bucket (values in gitignored `backend.hcl`,
 see `backend.example.hcl`).
 
-See [PLAN.md](PLAN.md) for the build plan and all decisions.
-
 ## Running locally (bootstrap only)
 
-Changes normally flow through PRs — CI plans and applies (see PLAN.md step 6).
+Changes normally flow through PRs — CI plans on PR and applies on `main`.
 
 ```sh
 cp backend.example.hcl backend.hcl   # fill in bucket/region/endpoint

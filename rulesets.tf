@@ -1,5 +1,5 @@
-# Control-plane protection (PLAN.md step 7): push access to main = org
-# admin, so main only moves through a PR with a green tofu run.
+# Control-plane protection: push access to main = org admin, so main
+# only moves through a PR with a green tofu run.
 resource "github_repository_ruleset" "meta_main" {
   name        = "protect-main"
   repository  = github_repository.meta.name
