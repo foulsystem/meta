@@ -4,8 +4,8 @@
 resource "github_repository" "meta" {
   name        = "meta"
   description = ""
-  # Public so the free plan enforces the main ruleset (PLAN.md step 7);
-  # nothing committed here is secret or identifying — keep it that way.
+  # Public so the free plan enforces the main ruleset; nothing committed
+  # here is secret or identifying — keep it that way.
   visibility = "public"
 
   has_issues   = true
