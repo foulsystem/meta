@@ -1,0 +1,98 @@
+name: tofu
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly drift detection: plan fails (exit 2) on out-of-band changes.
+    - cron: "0 6 * * 1"
+
+# Substitutes for state locking (PLAN.md D5): one plan/apply at a time.
+concurrency:
+  group: tofu-state
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write # plan comment
+
+env:
+  # GitHub provider auth. PAT (repo + admin:org) — Actions' own token is
+  # repo-scoped and cannot manage the org.
+  GITHUB_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
+  # OVH S3 state backend credentials.
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+jobs:
+  tofu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read OpenTofu version
+        id: version
+        run: echo "tofu=$(awk '/^opentofu /{print $2}' .tool-versions)" >> "$GITHUB_OUTPUT"
+
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ steps.version.outputs.tofu }}
+
+      - name: tofu fmt
+        run: tofu fmt -check -diff
+
+      - name: tofu init
+        # Backend values are identifying and live only in secrets
+        # (local equivalent: gitignored backend.hcl).
+        run: |
+          cat > backend.hcl <<EOF
+          bucket = "${{ secrets.STATE_BUCKET }}"
+          region = "${{ secrets.STATE_REGION }}"
+          endpoints = { s3 = "${{ secrets.STATE_ENDPOINT }}" }
+          EOF
+          tofu init -input=false -backend-config=backend.hcl
+
+      - name: tofu validate
+        run: tofu validate
+
+      - name: tofu plan
+        id: plan
+        # -detailed-exitcode: 0 = empty, 1 = error, 2 = changes.
+        # Changes fail the scheduled drift run but are fine on PR/push.
+        run: |
+          set +e
+          tofu plan -input=false -no-color -detailed-exitcode -out=ci.tfplan 2>&1 | tee plan.txt
+          code=${PIPESTATUS[0]}
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 1 ]; then exit 1; fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$code" -eq 2 ]; then
+            echo "::error::Drift detected: out-of-band changes to the org"
+            exit 1
+          fi
+
+      - name: Comment plan on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let plan = fs.readFileSync('plan.txt', 'utf8');
+            const limit = 60000;
+            if (plan.length > limit) plan = plan.slice(0, limit) + '\n… (truncated)';
+            const body = `### tofu plan\n\n\`\`\`\n${plan}\n\`\`\``;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: context.issue.number });
+            const previous = comments.find(c =>
+              c.user.type === 'Bot' && c.body.startsWith('### tofu plan'));
+            if (previous) {
+              await github.rest.issues.updateComment({
+                ...context.repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: context.issue.number, body });
+            }
+
+      - name: tofu apply
+        if: github.event_name == 'push' && steps.plan.outputs.exitcode == '2'
+        run: tofu apply -input=false -auto-approve ci.tfplan
