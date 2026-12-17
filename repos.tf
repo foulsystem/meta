@@ -8,9 +8,9 @@ resource "github_repository" "meta" {
   # here is secret or identifying — keep it that way.
   visibility = "public"
 
-  has_issues   = true
+  has_issues   = false
   has_wiki     = false
-  has_projects = true
+  has_projects = false
 
   allow_merge_commit     = false
   allow_squash_merge     = false
