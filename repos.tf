@@ -40,13 +40,3 @@ resource "github_repository" "foulwaf" {
 
   archive_on_destroy = true
 }
-
-import {
-  to = github_repository.meta
-  id = "meta"
-}
-
-import {
-  to = github_repository.foulwaf
-  id = "foulwaf"
-}

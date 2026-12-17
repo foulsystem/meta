@@ -9,8 +9,3 @@ resource "github_organization_settings" "this" {
   has_organization_projects               = true
   has_repository_projects                 = true
 }
-
-import {
-  to = github_organization_settings.this
-  id = "foulsystem"
-}
