@@ -73,3 +73,117 @@ resource "github_repository_ruleset" "meta_main" {
     }
   }
 }
+
+# CI trust root: every org repo calls .github's reusable workflows at
+# @main, so whatever lands there runs in all of them. No bypass, admins
+# included; break-glass is a meta PR setting enforcement = "disabled".
+resource "github_repository_ruleset" "dot_github_main" {
+  name        = "main"
+  repository  = github_repository.dot_github.name
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion                = true
+    non_fast_forward        = true
+    required_linear_history = true
+
+    # Solo org: PR required, approvals and code owner review not (cannot
+    # approve own PR).
+    pull_request {
+      required_approving_review_count = 0
+      allowed_merge_methods           = ["rebase"]
+    }
+
+    # The CI jobs that run on every PR. Not required: the image scan
+    # matrix (skipped without images, name varies with them).
+    # Strict: main must be green as merged, not just as branched;
+    # Renovate rebases its automerge PRs when they fall behind.
+    required_status_checks {
+      strict_required_status_checks_policy = true
+
+      dynamic "required_check" {
+        for_each = [
+          "Composite actions",
+          "betterleaks / Secret Scanning",
+          "commit-check / Commit Check",
+          "dependency-review / Dependency Review",
+          "lint / Lint workflows",
+          "renovate-config / Validate Renovate config",
+          "trivy-fs / Trivy",
+          "trivy-image-scan / Find images",
+        ]
+        content {
+          context        = required_check.value
+          integration_id = 15368 # GitHub Actions
+        }
+      }
+    }
+  }
+}
+
+# Release tags: release-rust.yml and build-image.yml publish on a `v*`
+# tag push, so creating one is a release. Org rulesets need GitHub Team
+# (org is on Free), hence one ruleset per releasing repo. Two rulesets
+# because a bypass covers every rule of its ruleset: admins may create
+# a release tag, nobody may move or delete one.
+locals {
+  release_repos = toset([
+    github_repository.dot_github.name,
+    github_repository.foulwaf.name,
+  ])
+}
+
+resource "github_repository_ruleset" "release_tags_create" {
+  for_each = local.release_repos
+
+  name        = "release-tags-create"
+  repository  = each.value
+  target      = "tag"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/tags/v*"]
+      exclude = []
+    }
+  }
+
+  rules {
+    creation = true
+  }
+
+  bypass_actors {
+    actor_type  = "RepositoryRole"
+    actor_id    = 5 # admin
+    bypass_mode = "always"
+  }
+}
+
+resource "github_repository_ruleset" "release_tags_immutable" {
+  for_each = local.release_repos
+
+  name        = "release-tags-immutable"
+  repository  = each.value
+  target      = "tag"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/tags/v*"]
+      exclude = []
+    }
+  }
+
+  rules {
+    update   = true
+    deletion = true
+  }
+}
