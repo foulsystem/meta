@@ -102,28 +102,16 @@ resource "github_repository_ruleset" "dot_github_main" {
       allowed_merge_methods           = ["rebase"]
     }
 
-    # The CI jobs that run on every PR. Not required: the image scan
-    # matrix (skipped without images, name varies with them).
+    # ci.yml's Required job, which needs every other CI job: a new job
+    # needs no change here, and matrix job names can't be listed.
     # Strict: main must be green as merged, not just as branched;
     # Renovate rebases its automerge PRs when they fall behind.
     required_status_checks {
       strict_required_status_checks_policy = true
 
-      dynamic "required_check" {
-        for_each = [
-          "Composite actions",
-          "betterleaks / Secret Scanning",
-          "commit-check / Commit Check",
-          "dependency-review / Dependency Review",
-          "lint / Lint workflows",
-          "renovate-config / Validate Renovate config",
-          "trivy-fs / Trivy",
-          "trivy-image-scan / Find images",
-        ]
-        content {
-          context        = required_check.value
-          integration_id = 15368 # GitHub Actions
-        }
+      required_check {
+        context        = "Required"
+        integration_id = 15368 # GitHub Actions
       }
     }
   }
