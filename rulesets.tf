@@ -42,11 +42,6 @@ resource "github_repository_ruleset" "foulwaf_main" {
   }
 }
 
-import {
-  to = github_repository_ruleset.foulwaf_main
-  id = "foulwaf:29684382"
-}
-
 # Control-plane protection: push access to main = org admin, so main
 # only moves through a PR with a green tofu run.
 resource "github_repository_ruleset" "meta_main" {
