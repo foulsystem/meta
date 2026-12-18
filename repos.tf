@@ -1,5 +1,8 @@
 # Shared repo conventions: rebase-only merges, clean branches.
 # Factor into a module only after the third repetition.
+#
+# Hand-managed until integrations/github (v6.13) can express them:
+# immutable releases and private vulnerability reporting.
 
 resource "github_repository" "meta" {
   name        = "meta"
