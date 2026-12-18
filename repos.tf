@@ -41,25 +41,8 @@ resource "github_repository" "dot_github" {
   allow_update_branch    = true
   delete_branch_on_merge = true
 
-  # Creates main so github_repository_file has a branch to write to.
-  auto_init          = true
+  # Content is managed by hand, only the repo itself is managed here.
   archive_on_destroy = true
-}
-
-# Shown on https://github.com/foulsystem
-resource "github_repository_file" "org_profile_readme" {
-  repository          = github_repository.dot_github.name
-  branch              = "main"
-  file                = "profile/README.md"
-  commit_message      = "docs: org profile"
-  overwrite_on_create = true
-
-  content = <<-EOT
-    # foulsystem
-
-    Everything here is managed as code from the
-    [meta](https://github.com/foulsystem/meta) repository.
-  EOT
 }
 
 resource "github_repository" "foulwaf" {
