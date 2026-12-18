@@ -1,8 +1,15 @@
 # Shared repo conventions: rebase-only merges, clean branches.
 # Factor into a module only after the third repetition.
 #
-# Hand-managed until integrations/github (v6.13) can express them:
-# immutable releases and private vulnerability reporting.
+# Org-wide, hand-managed until integrations/github (v6.13) can express
+# them (integrations/terraform-provider-github#2746, #3228, #3542):
+# - immutable releases, enforced on all repositories
+#   (orgs/foulsystem/settings/immutable-releases);
+# - code security configuration "foulsystem" (id 313802), enforced,
+#   attached to all repositories and the default for new ones: private
+#   vulnerability reporting, dependency graph, Dependabot alerts, secret
+#   scanning with push protection, CodeQL default setup. Not GitHub's
+#   "GitHub recommended": GitHub changes it, and it isn't enforced.
 
 resource "github_repository" "meta" {
   name        = "meta"
