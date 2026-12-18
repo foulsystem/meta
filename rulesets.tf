@@ -32,8 +32,8 @@ resource "github_repository_ruleset" "foulwaf_main" {
       allowed_merge_methods           = ["rebase"]
     }
 
+    # Not strict (see dot_github_main).
     required_status_checks {
-      strict_required_status_checks_policy = true
       required_check {
         context        = "required"
         integration_id = 15368 # GitHub Actions
@@ -104,11 +104,10 @@ resource "github_repository_ruleset" "dot_github_main" {
 
     # ci.yml's Required job, which needs every other CI job: a new job
     # needs no change here, and matrix job names can't be listed.
-    # Strict: main must be green as merged, not just as branched;
-    # Renovate rebases its automerge PRs when they fall behind.
+    # Not strict: a PR needn't be rebased on the latest main to merge, so
+    # automerged PRs don't queue behind each other's rebases. A semantic
+    # conflict between two PRs shows on main's push run instead.
     required_status_checks {
-      strict_required_status_checks_policy = true
-
       required_check {
         context        = "Required"
         integration_id = 15368 # GitHub Actions
