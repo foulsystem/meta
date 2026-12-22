@@ -1,0 +1,26 @@
+name: trivy-fs
+
+# Trivy on the checkout (foulsystem/.github's trivy-fs.yml), on each pull request, each push to main and by hand:
+# `trivy config` for misconfigurations of the OpenTofu code (its GitHub checks), `trivy fs` for vulnerable dependencies
+# (no lockfile it reads today); High and Critical findings in code scanning. It fails on a failed High or Critical
+# check, or a High or Critical vulnerability with a fixed version. Accepted findings: .trivyignore.yaml, read from the
+# base branch on a pull request.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  trivy-fs:
+    permissions:
+      contents: read
+      security-events: write
+    uses: foulsystem/.github/.github/workflows/trivy-fs.yml@main
