@@ -45,7 +45,7 @@ resource "github_repository_ruleset" "foulwaf_main" {
 # Control-plane protection: push access to main = org admin, so main
 # only moves through a PR with a green tofu run.
 resource "github_repository_ruleset" "meta_main" {
-  name        = "protect-main"
+  name        = "main"
   repository  = github_repository.meta.name
   target      = "branch"
   enforcement = "active"
