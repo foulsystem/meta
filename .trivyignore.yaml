@@ -1,0 +1,18 @@
+# Trivy findings accepted, with why (foulsystem/.github's trivy-fs.yml reads
+# this file, from the base branch on a pull request).
+
+misconfigurations:
+  - id: GIT-0001
+    paths:
+      - repos.tf
+    statement: >-
+      Public on purpose: the org's repositories are open source, the free
+      plan enforces rulesets only on public ones, and .github must be
+      public for the org profile and default health files.
+  - id: GIT-0003
+    paths:
+      - repos.tf
+    statement: >-
+      Dependabot alerts are on for every repository through the enforced
+      org code security configuration "foulsystem" (repos.tf header), not
+      the provider's deprecated `vulnerability_alerts` attribute.
