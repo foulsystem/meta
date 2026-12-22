@@ -58,17 +58,62 @@ resource "github_repository_ruleset" "meta_main" {
   }
 
   rules {
-    deletion         = true
-    non_fast_forward = true
+    deletion                = true
+    non_fast_forward        = true
+    required_linear_history = true
 
     # Solo org: PR required, approvals not (cannot approve own PR).
     pull_request {
       required_approving_review_count = 0
+      allowed_merge_methods           = ["rebase"]
     }
 
+    # The jobs that run on every pull request. Not lint-workflows,
+    # security-insights or renovate-config: path-filtered, they don't
+    # report on every pull request, and a required check that never
+    # reports blocks the merge. Not strict (see dot_github_main).
     required_status_checks {
       required_check {
-        context = "tofu"
+        context        = "tofu"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "commit-check / Commit Check"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "betterleaks / Secret Scanning"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "trivy-fs / Trivy"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "dependency-review / Dependency Review"
+        integration_id = 15368 # GitHub Actions
+      }
+    }
+
+    # The tools that upload on every pull request, as foulwaf's
+    # quality-gates ruleset requires them. Not poutine: it uploads only
+    # when lint-workflows runs (path-filtered), and a required tool
+    # without results for the pull request's commit blocks the merge.
+    required_code_scanning {
+      required_code_scanning_tool {
+        tool                      = "CodeQL"
+        alerts_threshold          = "errors"
+        security_alerts_threshold = "high_or_higher"
+      }
+      required_code_scanning_tool {
+        tool                      = "betterleaks"
+        alerts_threshold          = "errors"
+        security_alerts_threshold = "high_or_higher"
+      }
+      required_code_scanning_tool {
+        tool                      = "Trivy"
+        alerts_threshold          = "errors"
+        security_alerts_threshold = "high_or_higher"
       }
     }
   }
