@@ -1,0 +1,23 @@
+// The shared preset brings GitHub Actions, the `# renovate:` comments of workflows, its automerge policy (non-major
+// updates under .github/, patch, digest and pin updates from 1.0.0) and weekly lock file maintenance. Renovate's own
+// managers bring the rest: terraform (the provider in versions.tf and its .terraform.lock.hcl, looked up on
+// registry.opentofu.org, the lock file's registry) and asdf (OpenTofu in .tool-versions). The rules here are this
+// repository's own.
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    // The shared preset at HEAD of main.
+    "extends": ["github>foulsystem/.github:renovate.default.json5"],
+    "packageRules": [
+        {
+            "description": "A merge to main applies to the organization (tofu.yml): a person reads the plan of every provider and OpenTofu update, never automerged.",
+            "matchManagers": ["terraform", "asdf"],
+            "automerge": false,
+        },
+        {
+            "description": "`required_version` constrains OpenTofu, which Renovate's terraform manager tracks as hashicorp/terraform; .tool-versions pins OpenTofu.",
+            "matchManagers": ["terraform"],
+            "matchDepTypes": ["required_version"],
+            "enabled": false,
+        },
+    ],
+}

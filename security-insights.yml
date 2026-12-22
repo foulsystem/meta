@@ -34,8 +34,8 @@ repository:
   status: active
   url: https://github.com/foulsystem/meta
   accepts-change-request: true
-  # No Renovate configuration.
-  accepts-automated-change-request: false
+  # Renovate.
+  accepts-automated-change-request: true
   core-team:
     - name: Lola Delannoy
       social: https://github.com/spnngl
@@ -61,21 +61,22 @@ repository:
         results: {}
       - name: CodeQL
         type: SAST
-        comment: GitHub's default setup, from the org code security configuration.
+        comment: |
+          GitHub's default setup, from the org code security configuration; gated by the ruleset's code_scanning rule.
         rulesets: [default]
         integration: { adhoc: false, ci: true, release: false }
         results: {}
       - name: betterleaks
         type: secret
         comment: |
-          Git history on pull requests and `main` (betterleaks.yml); pull requests, issues and comments daily
-          (betterleaks-github.yml).
+          Git history on pull requests and `main` (betterleaks.yml), gated by the ruleset's code_scanning rule; pull
+          requests, issues and comments daily (betterleaks-github.yml).
         rulesets: [default]
         integration: { adhoc: true, ci: true, release: false }
         results: {}
       - name: Trivy
         type: SCA
-        comment: Misconfigurations of the OpenTofu code (trivy-fs.yml).
+        comment: Misconfigurations of the OpenTofu code (trivy-fs.yml), gated by the ruleset's code_scanning rule.
         rulesets: [default]
         integration: { adhoc: true, ci: true, release: false }
         results: {}
@@ -107,6 +108,12 @@ repository:
         type: other
         comment: After each push to main and weekly, published and in code scanning (scorecard.yml).
         rulesets: [default]
+        integration: { adhoc: true, ci: false, release: false }
+        results: {}
+      - name: Renovate
+        type: other
+        comment: Dependency and pinned digest updates (renovate.json5).
+        rulesets: [renovate.json5]
         integration: { adhoc: true, ci: false, release: false }
         results: {}
       - name: harden-runner
