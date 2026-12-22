@@ -1,5 +1,7 @@
 # meta
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/foulsystem/meta/badge)](https://scorecard.dev/viewer/?uri=github.com/foulsystem/meta)
+
 Infrastructure-as-code for the [`foulsystem`](https://github.com/foulsystem)
 GitHub organization: repos, teams, members, org settings. OpenTofu +
 [`integrations/github`](https://registry.opentofu.org/providers/integrations/github)
