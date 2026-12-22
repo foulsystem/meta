@@ -13,9 +13,7 @@ concurrency:
   group: tofu-state
   cancel-in-progress: false
 
-permissions:
-  contents: read
-  pull-requests: write # plan comment
+permissions: {}
 
 env:
   # GitHub provider auth. PAT (repo + admin:org) — Actions' own token is
@@ -30,7 +28,26 @@ env:
 jobs:
   tofu:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # plan comment
     steps:
+      # Egress blocked but for: OpenTofu's release list (get.opentofu.org)
+      # and binary (GitHub release), the provider registry and the
+      # provider's GitHub release, the GitHub API (provider, plan
+      # comment), and the OVHcloud S3 state backend. The backend host is
+      # wildcarded: its bucket and region are kept out of the repository.
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            *.io.cloud.ovh.net:443
+            api.github.com:443
+            get.opentofu.org:443
+            github.com:443
+            registry.opentofu.org:443
+            release-assets.githubusercontent.com:443
+
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
