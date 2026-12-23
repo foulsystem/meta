@@ -1,3 +1,7 @@
+# Hand-managed org settings (no GitHub API, so no provider support — do
+# not look for them here):
+# - Packages → "Package creation: Public" (allows publishing public
+#   packages): https://github.com/organizations/foulsystem/settings/packages
 resource "github_organization_settings" "this" {
   billing_email = var.billing_email
   location      = "France"
