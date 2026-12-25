@@ -38,6 +38,14 @@ resource "github_repository_ruleset" "foulwaf_main" {
         context        = "required"
         integration_id = 15368 # GitHub Actions
       }
+      required_check {
+        context        = "careful"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "mutants"
+        integration_id = 15368 # GitHub Actions
+      }
     }
   }
 }
