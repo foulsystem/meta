@@ -258,6 +258,7 @@ locals {
   release_repos = toset([
     github_repository.dot_github.name,
     github_repository.foulwaf.name,
+    "speculaire", # not managed here yet (see speculaire_main)
   ])
 }
 
