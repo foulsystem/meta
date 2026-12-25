@@ -173,11 +173,6 @@ resource "github_repository_ruleset" "dot_github_main" {
 # code_quality rule lives in a hand-managed "quality-gates" ruleset on the
 # repo. The repository itself isn't managed here yet, hence its name as a
 # string.
-import {
-  to = github_repository_ruleset.speculaire_main
-  id = "speculaire:26992098"
-}
-
 resource "github_repository_ruleset" "speculaire_main" {
   name        = "main"
   repository  = "speculaire"
