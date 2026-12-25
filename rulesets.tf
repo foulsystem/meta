@@ -161,6 +161,35 @@ resource "github_repository_ruleset" "dot_github_main" {
   }
 }
 
+# fok main protection. The repository itself isn't managed here yet, hence
+# its name as a string. No required check yet: its only one builds a kernel
+# and may take hours.
+resource "github_repository_ruleset" "fok_main" {
+  name        = "main"
+  repository  = "fok"
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion                = true
+    non_fast_forward        = true
+    required_linear_history = true
+
+    # Solo org: PR required, approvals not (cannot approve own PR).
+    pull_request {
+      required_approving_review_count = 0
+      allowed_merge_methods           = ["rebase"]
+    }
+  }
+}
+
 # Release tags: release-rust.yml and build-image.yml publish on a `v*`
 # tag push, so creating one is a release. Org rulesets need GitHub Team
 # (org is on Free), hence one ruleset per releasing repo. Two rulesets
