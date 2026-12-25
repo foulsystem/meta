@@ -169,6 +169,62 @@ resource "github_repository_ruleset" "dot_github_main" {
   }
 }
 
+# speculaire main protection, half of the picture as foulwaf's: its
+# code_quality rule lives in a hand-managed "quality-gates" ruleset on the
+# repo. The repository itself isn't managed here yet, hence its name as a
+# string.
+import {
+  to = github_repository_ruleset.speculaire_main
+  id = "speculaire:26992098"
+}
+
+resource "github_repository_ruleset" "speculaire_main" {
+  name        = "main"
+  repository  = "speculaire"
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion                = true
+    non_fast_forward        = true
+    required_linear_history = true
+
+    # Solo org: PR required, approvals not (cannot approve own PR).
+    pull_request {
+      required_approving_review_count = 0
+      allowed_merge_methods           = ["rebase"]
+    }
+
+    # `required` is ci.yml's job that needs every other one. Not strict
+    # (see dot_github_main).
+    required_status_checks {
+      required_check {
+        context        = "required"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "commit-check / Commit Check"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "betterleaks / Secret Scanning"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "dependency-review / Dependency Review"
+        integration_id = 15368 # GitHub Actions
+      }
+    }
+  }
+}
+
 # fok main protection. The repository itself isn't managed here yet, hence
 # its name as a string. No required check yet: its only one builds a kernel
 # and may take hours.
