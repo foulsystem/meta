@@ -220,12 +220,11 @@ resource "github_repository_ruleset" "speculaire_main" {
   }
 }
 
-# fok main protection. The repository itself isn't managed here yet, hence
-# its name as a string. No required check yet: its only one builds a kernel
-# and may take hours.
+# fok main protection. A change to its kernel rebuilds it, and `required`
+# then takes one to two hours to report.
 resource "github_repository_ruleset" "fok_main" {
   name        = "main"
-  repository  = "fok"
+  repository  = github_repository.this["fok"].name
   target      = "branch"
   enforcement = "active"
 
@@ -245,6 +244,27 @@ resource "github_repository_ruleset" "fok_main" {
     pull_request {
       required_approving_review_count = 0
       allowed_merge_methods           = ["rebase"]
+    }
+
+    # `required` is ci.yml's job that needs every other one, the arm64
+    # builds included. Not strict (see dot_github_main).
+    required_status_checks {
+      required_check {
+        context        = "required"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "commit-check / Commit Check"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "betterleaks / Secret Scanning"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "dependency-review / Dependency Review"
+        integration_id = 15368 # GitHub Actions
+      }
     }
   }
 }

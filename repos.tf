@@ -37,6 +37,12 @@ locals {
       has_projects     = true
       allow_auto_merge = true
     }
+    fok = {
+      description      = "A minimal NixOS-based distribution for Kubernetes nodes"
+      has_wiki         = false
+      has_projects     = false
+      allow_auto_merge = true
+    }
   }
 }
 
@@ -77,4 +83,10 @@ moved {
 moved {
   from = github_repository.foulwaf
   to   = github_repository.this["foulwaf"]
+}
+
+# fok existed before it was managed here. Drop once applied.
+import {
+  to = github_repository.this["fok"]
+  id = "fok"
 }
