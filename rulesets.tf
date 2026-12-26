@@ -11,7 +11,7 @@
 # When the provider learns those rules, fold quality-gates into this one.
 resource "github_repository_ruleset" "foulwaf_main" {
   name        = "main"
-  repository  = github_repository.foulwaf.name
+  repository  = github_repository.this["foulwaf"].name
   target      = "branch"
   enforcement = "active"
 
@@ -54,7 +54,7 @@ resource "github_repository_ruleset" "foulwaf_main" {
 # only moves through a PR with a green tofu run.
 resource "github_repository_ruleset" "meta_main" {
   name        = "main"
-  repository  = github_repository.meta.name
+  repository  = github_repository.this["meta"].name
   target      = "branch"
   enforcement = "active"
 
@@ -132,7 +132,7 @@ resource "github_repository_ruleset" "meta_main" {
 # included; break-glass is a meta PR setting enforcement = "disabled".
 resource "github_repository_ruleset" "dot_github_main" {
   name        = "main"
-  repository  = github_repository.dot_github.name
+  repository  = github_repository.this[".github"].name
   target      = "branch"
   enforcement = "active"
 
@@ -256,8 +256,8 @@ resource "github_repository_ruleset" "fok_main" {
 # a release tag, nobody may move or delete one.
 locals {
   release_repos = toset([
-    github_repository.dot_github.name,
-    github_repository.foulwaf.name,
+    github_repository.this[".github"].name,
+    github_repository.this["foulwaf"].name,
     "speculaire", # not managed here yet (see speculaire_main)
   ])
 }
