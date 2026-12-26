@@ -68,25 +68,3 @@ resource "github_repository" "this" {
   # Destroy must archive, never delete.
   archive_on_destroy = true
 }
-
-# The three resources this one replaces. Drop once applied.
-moved {
-  from = github_repository.meta
-  to   = github_repository.this["meta"]
-}
-
-moved {
-  from = github_repository.dot_github
-  to   = github_repository.this[".github"]
-}
-
-moved {
-  from = github_repository.foulwaf
-  to   = github_repository.this["foulwaf"]
-}
-
-# fok existed before it was managed here. Drop once applied.
-import {
-  to = github_repository.this["fok"]
-  id = "fok"
-}
