@@ -1,5 +1,5 @@
-# Shared repo conventions: rebase-only merges, clean branches.
-# Factor into a module only after the third repetition.
+# Shared repo conventions: rebase-only merges, clean branches. One resource
+# for every repository; `local.repositories` holds what differs.
 #
 # Org-wide, hand-managed until integrations/github (v6.13) can express
 # them (integrations/terraform-provider-github#2746, #3228, #3542):
@@ -11,20 +11,51 @@
 #   scanning with push protection, CodeQL default setup. Not GitHub's
 #   "GitHub recommended": GitHub changes it, and it isn't enforced.
 
-resource "github_repository" "meta" {
-  name        = "meta"
-  description = ""
-  # Public so the free plan enforces the main ruleset; nothing committed
-  # here is secret or identifying — keep it that way.
+locals {
+  # Keyed by repository name. speculaire isn't managed here yet (see
+  # speculaire_main).
+  repositories = {
+    # Nothing committed here is secret or identifying — keep it that way.
+    meta = {
+      description      = ""
+      has_wiki         = false
+      has_projects     = false
+      allow_auto_merge = false
+    }
+    # Org-wide defaults: community health files + the org profile, which
+    # only work from a public .github repo. Content is managed by hand.
+    # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-dot-github-directories-and-repositories#the-github-repository
+    ".github" = {
+      description      = "Org-wide community health files and profile"
+      has_wiki         = false
+      has_projects     = false
+      allow_auto_merge = true
+    }
+    foulwaf = {
+      description      = ""
+      has_wiki         = true
+      has_projects     = true
+      allow_auto_merge = true
+    }
+  }
+}
+
+resource "github_repository" "this" {
+  for_each = local.repositories
+
+  name        = each.key
+  description = each.value.description
+  # Public so the free plan enforces the main rulesets.
   visibility = "public"
 
   has_issues   = true
-  has_wiki     = false
-  has_projects = false
+  has_wiki     = each.value.has_wiki
+  has_projects = each.value.has_projects
 
   allow_merge_commit     = false
   allow_squash_merge     = false
   allow_rebase_merge     = true
+  allow_auto_merge       = each.value.allow_auto_merge
   allow_update_branch    = true
   delete_branch_on_merge = true
 
@@ -32,45 +63,18 @@ resource "github_repository" "meta" {
   archive_on_destroy = true
 }
 
-# Org-wide defaults: community health files + the org profile.
-# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-dot-github-directories-and-repositories#the-github-repository
-resource "github_repository" "dot_github" {
-  name        = ".github"
-  description = "Org-wide community health files and profile"
-  # Must be public: the org profile and default health files only work
-  # from a public .github repo.
-  visibility = "public"
-
-  has_issues   = true
-  has_wiki     = false
-  has_projects = false
-
-  allow_merge_commit     = false
-  allow_squash_merge     = false
-  allow_rebase_merge     = true
-  allow_auto_merge       = true
-  allow_update_branch    = true
-  delete_branch_on_merge = true
-
-  # Content is managed by hand, only the repo itself is managed here.
-  archive_on_destroy = true
+# The three resources this one replaces. Drop once applied.
+moved {
+  from = github_repository.meta
+  to   = github_repository.this["meta"]
 }
 
-resource "github_repository" "foulwaf" {
-  name        = "foulwaf"
-  description = ""
-  visibility  = "public"
+moved {
+  from = github_repository.dot_github
+  to   = github_repository.this[".github"]
+}
 
-  has_issues   = true
-  has_wiki     = true
-  has_projects = true
-
-  allow_merge_commit     = false
-  allow_squash_merge     = false
-  allow_rebase_merge     = true
-  allow_auto_merge       = true
-  allow_update_branch    = true
-  delete_branch_on_merge = true
-
-  archive_on_destroy = true
+moved {
+  from = github_repository.foulwaf
+  to   = github_repository.this["foulwaf"]
 }
