@@ -269,6 +269,34 @@ resource "github_repository_ruleset" "fok_main" {
   }
 }
 
+# fi main protection. No required check yet: it has no CI, and a required
+# check that never reports blocks the merge.
+resource "github_repository_ruleset" "fi_main" {
+  name        = "main"
+  repository  = github_repository.this["fi"].name
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion                = true
+    non_fast_forward        = true
+    required_linear_history = true
+
+    # Solo org: PR required, approvals not (cannot approve own PR).
+    pull_request {
+      required_approving_review_count = 0
+      allowed_merge_methods           = ["rebase"]
+    }
+  }
+}
+
 # Release tags: release-rust.yml and build-image.yml publish on a `v*`
 # tag push, so creating one is a release. Org rulesets need GitHub Team
 # (org is on Free), hence one ruleset per releasing repo. Two rulesets
