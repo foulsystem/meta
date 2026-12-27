@@ -43,6 +43,12 @@ locals {
       has_projects     = false
       allow_auto_merge = true
     }
+    fi = {
+      description      = "A minimal coding agent"
+      has_wiki         = false
+      has_projects     = false
+      allow_auto_merge = true
+    }
   }
 }
 
