@@ -269,8 +269,9 @@ resource "github_repository_ruleset" "fok_main" {
   }
 }
 
-# fi main protection. No required check yet: it has no CI, and a required
-# check that never reports blocks the merge.
+# fi main protection. `required` includes the coverage upload, which fails
+# unless GitHub Code Quality is enabled on the repository: done by hand,
+# through the API (repos/foulsystem/fi/code-quality/setup).
 resource "github_repository_ruleset" "fi_main" {
   name        = "main"
   repository  = github_repository.this["fi"].name
@@ -293,6 +294,22 @@ resource "github_repository_ruleset" "fi_main" {
     pull_request {
       required_approving_review_count = 0
       allowed_merge_methods           = ["rebase"]
+    }
+
+    # The same as foulwaf's. Not strict (see dot_github_main).
+    required_status_checks {
+      required_check {
+        context        = "required"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "careful"
+        integration_id = 15368 # GitHub Actions
+      }
+      required_check {
+        context        = "mutants"
+        integration_id = 15368 # GitHub Actions
+      }
     }
   }
 }
